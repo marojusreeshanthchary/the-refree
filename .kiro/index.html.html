@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Referee - Decision Intelligence Platform</title>
+    <style>
+        :root {
+            --color-primary: #0066CC;
+            --color-primary-hover: #0052A3;
+            --color-success: #22C55E;
+            --color-warning: #F59E0B;
+            --color-error: #EF4444;
+            --color-neutral: #6B7280;
+            --color-bg-light: #F9FAFB;
+            --color-bg-white: #FFFFFF;
+            --color-text-primary: #1F2937;
+            --color-text-secondary: #6B7280;
+            --color-border: #E5E7EB;
+            --color-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --color-card-shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--color-bg-light);
+            color: var(--color-text-primary);
+        }
+
+        body {
+            overflow-y: auto;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing-md);
+        }
+
+        /* Header */
+        header {
+            background: var(--color-bg-white);
+            border-bottom: 1px solid var(--color-border);
+            padding: var(--spacing-md) 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--color-card-shadow);
+        }
+
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--color-primary);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: var(--spacing-lg);
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--color-primary);
+        }
+
+        /* Page visibility */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Landing Page */
+        .hero {
+            text-align: center;
+            padding: var(--spacing-xl) 0;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: var(--spacing-md);
+            color: var(--color-text-primary);
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: var(--color-text-secondary);
+            margin-bottom: var(--spacing-lg);
+            line-height: 1.6;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: var(--spacing-md);
+            justify-content: center;
+            margin-bottom: var(--spacing-xl);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: var(--spacing-sm) var(--spacing-lg);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--color-primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: var(--color-bg-light);
+            color: var(--color-primary);
+            border: 2px solid var(--color-primary);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--color-primary);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: var(--spacing-xs) var(--spacing-md);
+            font-size: 14px;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Use Cases Grid */
+        .use-cases {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-lg);
+            margin: var(--spacing-xl) 0;
+        }
+
+        .card {
+            background: var(--color-bg-white);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: var(--spacing-lg);
+            box-shadow: var(--color-card-shadow);
+            transition: all 0.2s;
+        }
+
+        .card:hover {
+            box-shadow: var(--color-card-shadow-lg);
+            transform: translateY(-4px);
+        }
+
+        .card h3 {
+            font-size: 16px;
+            margin-bottom: var(--spacing-md);
+            color: var(--color-text-primary);
+        }
+
+        .card p {
+            font-size: 14px;
+            color: var(--color-text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: var(--spacing-sm);
+            color: var(--color-text-primary);
+        }
+
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            padding: var(--spacing-sm) var(--spacing-md);
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Decision Workspace */
+        .workspace-header {
+            background: var(--color-bg-white);
+            border-bottom: 1px solid var(--color-border);
+            padding: var(--spacing-lg);
+            margin: -var(--spacing-md) -var(--spacing-md) var(--spacing-lg) -var(--spacing-md);
+            border-radius: 12px 12px 0 0;
+        }
+
+        .workspace-title {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .workspace-meta {
+            display: flex;
+            gap: var(--spacing-lg);
+            font-size: 14px;
+            color: var(--color-text-secondary);
+        }
+
+        .tabs {
+            display: flex;
+            gap: var(--spacing-md);
+            border-bottom: 2px solid var(--color-border);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .tab {
+            padding: var(--spacing-md) 0;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--color-text-secondary);
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            color: var(--color-primary);
+        }
+
+        .tab.active {
+            color: var(--color-primary);
+            border-bottom-color: var(--color-primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.2s ease-in;
+        }
+
+        /* Matrix Styles */
+        .matrix-container {
+            overflow-x: auto;
+            margin: var(--spacing-lg) 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--color-bg-white);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        thead {
+            background-color: var(--color-bg-light);
+        }
+
+        th {
+            padding: var(--spacing-md);
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--color-text-primary);
+            border-bottom: 2px solid var(--color-border);
+        }
+
+        td {
+            padding: var(--spacing-md);
+            border-bottom: 1px solid var(--color-border);
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background-color: var(--color-bg-light);
+        }
+
+        /* Score Bar (Fixed Logic) */
+        .score-bar-container {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            width: 100%;
+            max-width: 150px;
+        }
+        
+        .score-bar-track {
+            flex: 1;
+            height: 6px;
+            background-color: var(--color-border);
+            border-radius: 3px;
+            overflow: hidden;
+            width: 100px;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            background-color: var(--color-primary);
+            transition: width 0.3s ease;
+        }
+
+        /* Trade-off Cards */
+        .tradeoff-card {
+            background: var(--color-bg-white);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .tradeoff-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: var(--spacing-md);
+            color: var(--color-text-primary);
+        }
+
+        .gain-loss {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .gain, .loss {
+            padding: var(--spacing-md);
+            border-radius: 6px;
+        }
+
+        .gain {
+            background-color: rgba(34, 197, 94, 0.1);
+            border-left: 4px solid var(--color-success);
+        }
+
+        .loss {
+            background-color: rgba(239, 68, 68, 0.1);
+            border-left: 4px solid var(--color-error);
+        }
+
+        .gain-title, .loss-title {
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: var(--spacing-sm);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .gain-title { color: #15803D; }
+        .loss-title { color: #991B1B; }
+
+        .gain p, .loss p {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Scenario Cards */
+        .scenario-card {
+            background: var(--color-bg-white);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .scenario-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .scenario-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .confidence-badge {
+            background-color: var(--color-success);
+            color: white;
+            padding: var(--spacing-xs) var(--spacing-md);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .scenario-condition {
+            font-size: 14px;
+            color: var(--color-text-secondary);
+            margin-bottom: var(--spacing-md);
+            font-style: italic;
+        }
+
+        .recommendation {
+            background-color: var(--color-bg-light);
+            padding: var(--spacing-md);
+            border-radius: 6px;
+            margin-bottom: var(--spacing-md);
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .recommendation-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .recommendation-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        .scenario-rationale {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--color-text-primary);
+        }
+
+        /* Constraint Step */
+        .constraint-group {
+            background: var(--color-bg-white);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .constraint-group-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: var(--spacing-md);
+            color: var(--color-text-primary);
+        }
+
+        .constraint-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md) 0;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .constraint-item:last-child {
+            border-bottom: none;
+        }
+
+        .constraint-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .constraint-label {
+            flex: 1;
+        }
+
+        /* Verdict Summary */
+        .verdict-summary {
+            background: linear-gradient(135deg, #0066CC 0%, #0052A3 100%);
+            color: white;
+            padding: var(--spacing-xl);
+            border-radius: 12px;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .verdict-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .verdict-recommendation {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .verdict-text {
+            font-size: 14px;
+            line-height: 1.8;
+            opacity: 0.95;
+        }
+
+        /* Step Indicator */
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background-color: var(--color-border);
+            color: var(--color-text-secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-bottom: var(--spacing-sm);
+            transition: all 0.2s;
+        }
+
+        .step.active .step-number {
+            background-color: var(--color-primary);
+            color: white;
+        }
+
+        .step.completed .step-number {
+            background-color: var(--color-success);
+            color: white;
+        }
+
+        .step-label {
+            font-size: 12px;
+            font-weight: 500;
+            text-align: center;
+            color: var(--color-text-secondary);
+        }
+
+        .step-connector {
+            flex: 1;
+            height: 2px;
+            background-color: var(--color-border);
+            margin-top: 20px;
+            margin-left: var(--spacing-md);
+            margin-right: var(--spacing-md);
+        }
+
+        .step:last-child .step-connector {
+            display: none;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loading {
+            animation: pulse 1.5s infinite;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 32px; }
+            .cta-buttons { flex-direction: column; }
+            .gain-loss { grid-template-columns: 1fr; }
+            .matrix-container { overflow-x: auto; }
+            .tabs { overflow-x: auto; gap: var(--spacing-sm); }
+            table { font-size: 12px; }
+            td, th { padding: var(--spacing-sm); }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo" onclick="navigateTo('home')">🏛️ The Referee</div>
+            <ul class="nav-links">
+                <li><a onclick="navigateTo('home')">Home</a></li>
+                <li><a onclick="navigateTo('how-it-works')">How It Works</a></li>
+                <li><a onclick="navigateTo('new-decision')">Start Decision</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="home" class="page active">
+            <div class="hero">
+                <h1>Compare Trade-Offs, Not Just Options</h1>
+                <p>Stop guessing on technical decisions. The Referee helps you articulate trade-offs and make clear, defensible choices.</p>
+                <div class="cta-buttons">
+                    <button class="btn btn-primary" onclick="navigateTo('new-decision')">Start New Decision</button>
+                    <button class="btn btn-secondary" onclick="navigateTo('how-it-works')">Learn More</button>
+                </div>
+            </div>
+
+            <h2 style="text-align: center; margin-top: var(--spacing-xl); margin-bottom: var(--spacing-lg);">Common Decisions</h2>
+            <div class="use-cases">
+                <div class="card">
+                    <h3>Cloud Providers</h3>
+                    <p>AWS vs GCP vs Azure - compare cost, capability, and operational complexity.</p>
+                </div>
+                <div class="card">
+                    <h3>Databases</h3>
+                    <p>PostgreSQL vs MongoDB - ACID compliance, scaling, query flexibility.</p>
+                </div>
+                <div class="card">
+                    <h3>Architecture</h3>
+                    <p>Microservices vs Monolith - team coordination, deployability, scaling.</p>
+                </div>
+                <div class="card">
+                    <h3>Frameworks</h3>
+                    <p>React vs Vue - ecosystem, learning curve, long-term support.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="how-it-works" class="page">
+            <h1 style="margin-bottom: var(--spacing-xl);">How The Referee Works</h1>
+
+            <div style="margin-bottom: var(--spacing-xl);">
+                <h2 style="margin-bottom: var(--spacing-lg);">Three Simple Steps</h2>
+
+                <div class="use-cases">
+                    <div class="card">
+                        <h3>1. Constraints</h3>
+                        <p>Tell us what matters: budget, scale, compliance requirements, and your team's experience.</p>
+                    </div>
+                    <div class="card">
+                        <h3>2. Compare</h3>
+                        <p>We analyze options across structured dimensions and identify explicit trade-offs.</p>
+                    </div>
+                    <div class="card">
+                        <h3>3. Decide</h3>
+                        <p>Get scenario-based verdicts showing when to choose each option and what you're giving up.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div style="background: var(--color-bg-white); padding: var(--spacing-lg); border-radius: 12px; border: 1px solid var(--color-border);">
+                <h3 style="margin-bottom: var(--spacing-md);">Example: AWS vs GCP vs Azure</h3>
+                <p style="margin-bottom: var(--spacing-md);">Constraints: &lt;$5K/month, GDPR, 10M API calls/month, 4-person team</p>
+                <p><strong>Verdict:</strong> Choose AWS if team velocity matters (existing experience). Choose GCP if ML capabilities + cost at scale matter most.</p>
+            </div>
+
+            <div style="margin-top: var(--spacing-xl); text-align: center;">
+                <button class="btn btn-primary" onclick="navigateTo('new-decision')">Try it Now</button>
+            </div>
+        </div>
+
+        <div id="new-decision" class="page">
+            <div class="step-indicator">
+                <div class="step active" id="step-1">
+                    <div class="step-number">1</div>
+                    <div class="step-label">Decision</div>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step" id="step-2">
+                    <div class="step-number">2</div>
+                    <div class="step-label">Constraints</div>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step" id="step-3">
+                    <div class="step-number">3</div>
+                    <div class="step-label">Analyze</div>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step" id="step-4">
+                    <div class="step-number">4</div>
+                    <div class="step-label">Results</div>
+                </div>
+            </div>
+
+            <div id="step-1-content">
+                <div class="form-group">
+                    <label class="form-label">Decision Question</label>
+                    <textarea id="decisionQuestion" class="form-textarea" placeholder="What are you choosing between?">AWS vs GCP vs Azure for machine learning workloads</textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Context (Optional)</label>
+                    <textarea class="form-textarea" placeholder="Any additional context..."></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="moveToStep(2)">Continue</button>
+            </div>
+
+            <div id="step-2-content" style="display: none;">
+                <h2 style="margin-bottom: var(--spacing-lg);">Define Constraints</h2>
+
+                <div class="constraint-group">
+                    <div class="constraint-group-title">Hard Constraints (Must Satisfy)</div>
+
+                    <div class="form-group">
+                        <label class="form-label">Monthly Cloud Budget</label>
+                        <div style="display: flex; gap: var(--spacing-md);">
+                            <input type="number" id="budget" class="form-input" placeholder="5000" value="5000" style="flex: 1;">
+                            <span style="padding: var(--spacing-sm) var(--spacing-md); color: var(--color-text-secondary); white-space: nowrap;">USD</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Required Compliance</label>
+                        <div class="constraint-item">
+                            <input type="checkbox" class="constraint-checkbox" checked>
+                            <label class="constraint-label">GDPR</label>
+                        </div>
+                        <div class="constraint-item">
+                            <input type="checkbox" class="constraint-checkbox">
+                            <label class="constraint-label">HIPAA</label>
+                        </div>
+                        <div class="constraint-item">
+                            <input type="checkbox" class="constraint-checkbox">
+                            <label class="constraint-label">SOC2</label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">API Volume (Year 1)</label>
+                        <div style="display: flex; gap: var(--spacing-md);">
+                            <input type="number" id="apiVolume" class="form-input" placeholder="10000000" value="10000000" style="flex: 1;">
+                            <span style="padding: var(--spacing-sm) var(--spacing-md); color: var(--color-text-secondary); white-space: nowrap;">calls/month</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="constraint-group">
+                    <div class="constraint-group-title">Soft Preferences (Nice-to-Have)</div>
+
+                    <div class="form-group">
+                        <label class="form-label">Team Experience</label>
+                        <select class="form-select">
+                            <option>AWS</option>
+                            <option>GCP</option>
+                            <option>Azure</option>
+                            <option>Equally experienced</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Rank by Importance</label>
+                        <div style="display: flex; flex-direction: column; gap: var(--spacing-sm);">
+                            <div style="padding: var(--spacing-md); background: var(--color-bg-light); border-radius: 6px;">1. Cost efficiency</div>
+                            <div style="padding: var(--spacing-md); background: var(--color-bg-light); border-radius: 6px;">2. Operational simplicity</div>
+                            <div style="padding: var(--spacing-md); background: var(--color-bg-light); border-radius: 6px;">3. ML capabilities</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: var(--spacing-md);">
+                    <button class="btn btn-secondary" onclick="moveToStep(1)" style="flex: 1;">Back</button>
+                    <button class="btn btn-primary" onclick="moveToStep(3)" style="flex: 1;">Continue</button>
+                </div>
+            </div>
+
+            <div id="step-3-content" style="display: none;">
+                <div style="text-align: center; padding: var(--spacing-xl);">
+                    <div class="loading" style="font-size: 48px; margin-bottom: var(--spacing-lg);">⚙️</div>
+                    <h2 style="margin-bottom: var(--spacing-md);">Analyzing Your Decision</h2>
+                    <p style="color: var(--color-text-secondary);">This should take about 2 seconds...</p>
+                </div>
+            </div>
+
+            <div id="step-4-content" style="display: none;">
+                <div class="workspace-header">
+                    <div class="workspace-title">AWS vs GCP vs Azure for ML Workloads</div>
+                    <div class="workspace-meta">
+                        <span>Status: Analyzed</span>
+                        <span>Date: Jan 11, 2026</span>
+                        <span>v1</span>
+                    </div>
+                </div>
+
+                <div class="tabs">
+                    <div class="tab active" onclick="switchTab('overview', this)">Overview</div>
+                    <div class="tab" onclick="switchTab('comparison', this)">Comparison</div>
+                    <div class="tab" onclick="switchTab('tradeoffs', this)">Trade-Offs</div>
+                    <div class="tab" onclick="switchTab('scenarios', this)">Scenarios</div>
+                </div>
+
+                <div id="overview" class="tab-content active">
+                    <div class="verdict-summary">
+                        <div class="verdict-title">Primary Recommendation</div>
+                        <div class="verdict-recommendation">AWS</div>
+                        <div class="verdict-text">Confidence: 78% — Your team's existing AWS experience (4-week ramp vs 6 weeks for GCP) outweighs GCP's ML advantages in Year 1. AWS is mid-range in cost ($3.2K/month, well under your $5K budget) and has the depth of ecosystem answers your 4-person team needs.</div>
+                    </div>
+
+                    <h3 style="margin-bottom: var(--spacing-md);">When to Reconsider</h3>
+                    <ul style="margin-left: var(--spacing-lg); line-height: 1.8;">
+                        <li>If ML becomes >50% of your workload (reconsider GCP)</li>
+                        <li>If budget pressure increases (GCP is 12% cheaper at scale)</li>
+                        <li>If you hire an ML specialist who has GCP expertise</li>
+                    </ul>
+
+                    <div style="margin-top: var(--spacing-lg); display: flex; gap: var(--spacing-md);">
+                        <button class="btn btn-primary" onclick="navigateTo('home')">New Decision</button>
+                        <button class="btn btn-secondary">Export PDF</button>
+                        <button class="btn btn-secondary">Share</button>
+                    </div>
+                </div>
+
+                <div id="comparison" class="tab-content">
+                    <div class="matrix-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Dimension</th>
+                                    <th>AWS</th>
+                                    <th>GCP</th>
+                                    <th>Azure</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Cost (Y1)</strong></td>
+                                    <td>$3.2K/mo<br>
+                                        <div class="score-bar-container">
+                                            <div class="score-bar-track">
+                                                <div class="score-bar-fill" style="width: 60%;"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>$2.8K/mo<br>
+                                        <div class="score-bar-container">
+                                            <div class="score-bar-track">
+                                                <div class="score-bar-fill" style="width: 80%;"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>$3.5K/mo<br>
+                                        <div class="score-bar-container">
+                                            <div class="score-bar-track">
+                                                <div class="score-bar-fill" style="width: 50%;"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>ML Capability</strong></td>
+                                    <td>Good<br>
+                                        <div class="score-bar-container">
+                                            <div class="score-bar-track">
+                                                <div class="score-bar-fill" style="width: 70%;"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>Excellent<br>
+                                        <div class="score-bar-container">
+                                            <div class="score-bar-track">
+                                                <div class="score-bar-fill" style="width: 95%;"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>Fair<br>
+                                        <div class="score-bar-container">
+                                            <div class="score-bar-track">
+                                                <div class="score-bar-fill" style="width: 40%;"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Learning Curve</strong></td>
+                                    <td>Easy<br>
+                                        <div class="score-bar-container">
+                                            <div class="score-bar-track">
+                                                <div class="score-bar-fill" style="width: 85%;"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>Moderate<br>
+                                        <div class="score-bar-container">
+                                            <div class="score-bar-track">
+                                                <div class="score-bar-fill" style="width: 60%;"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>Hard<br>
+                                        <div class="score-bar-container">
+                                            <div class="score-bar-track">
+                                                <div class="score-bar-fill" style="width: 35%;"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="tradeoffs" class="tab-content">
+                    <div class="tradeoff-card">
+                        <div class="tradeoff-title">Trade-Off 1: Cost vs ML Capability</div>
+                        <div class="gain-loss">
+                            <div class="gain">
+                                <div class="gain-title">With GCP you gain:</div>
+                                <p>• Best-in-class ML services (Vertex AI)<br>• Lowest cost at scale (100M calls = $4.1K)<br>• Category-leading data pipelines</p>
+                            </div>
+                            <div class="loss">
+                                <div class="loss-title">But lose:</div>
+                                <p>• 6-week ramp time (vs 1 week for AWS)<br>• Some BigQuery lock-in<br>• Smaller third-party ecosystem</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tradeoff-card">
+                        <div class="tradeoff-title">Trade-Off 2: Operational Simplicity vs Capabilities</div>
+                        <div class="gain-loss">
+                            <div class="gain">
+                                <div class="gain-title">With AWS you gain:</div>
+                                <p>• 1-week team ramp (existing knowledge)<br>• Massive ecosystem (answer to every question)<br>• Enterprise maturity</p>
+                            </div>
+                            <div class="loss">
+                                <div class="loss-title">But lose:</div>
+                                <p>• 15% more expensive than GCP at scale<br>• Less ML specialization<br>• Broader but shallower than GCP ML</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="scenarios" class="tab-content">
+                    <div class="scenario-card">
+                        <div class="scenario-header">
+                            <div>
+                                <div class="scenario-title">Your Situation: Cost + Team Velocity</div>
+                                <div class="scenario-condition">You prioritize operational simplicity and existing team experience over ML-specific features.</div>
+                            </div>
+                            <div class="confidence-badge">78% Confidence</div>
+                        </div>
+                        <div class="recommendation">
+                            <div class="recommendation-label">Recommendation</div>
+                            <div class="recommendation-value">AWS</div>
+                        </div>
+                        <div class="scenario-rationale">
+                            <strong>Why:</strong> Your team already knows AWS (saves 4+ weeks of ramp). Budget is comfortable ($3.2K well under limit). Ecosystem has answers to every operational question your 4-person team will face. Cost scaling is manageable for next 18 months.
+                        </div>
+                    </div>
+
+                    <div class="scenario-card">
+                        <div class="scenario-header">
+                            <div>
+                                <div class="scenario-title">Alternative: ML-First + Long-Term Cost</div>
+                                <div class="scenario-condition">If ML becomes your primary workload and you want lowest cost at scale (100M+ calls).</div>
+                            </div>
+                            <div class="confidence-badge" style="background-color: var(--color-warning);">82% Confidence</div>
+                        </div>
+                        <div class="recommendation">
+                            <div class="recommendation-label">Recommendation</div>
+                            <div class="recommendation-value" style="color: var(--color-warning);">GCP</div>
+                        </div>
+                        <div class="scenario-rationale">
+                            <strong>Why:</strong> Vertex AI is 1-2 years ahead of AWS SageMaker. BigQuery and Dataflow are category-leading. At 100M calls/month, GCP is 45% cheaper. Ramp is 4-6 weeks (acceptable). Trade-off: BigQuery dependency (lock-in risk).
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation Handler
+        function navigateTo(page) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(p => {
+                p.classList.remove('active');
+            });
+
+            // Show selected page
+            document.getElementById(page).classList.add('active');
+
+            // If navigating to new-decision, reset to step 1
+            if (page === 'new-decision') {
+                resetDecisionFlow();
+            }
+
+            window.scrollTo(0, 0);
+        }
+
+        // Decision Wizard Flow Handler
+        function moveToStep(step) {
+            // Hide all steps first
+            document.querySelectorAll('[id^="step-"][id$="-content"]').forEach(el => {
+                el.style.display = 'none';
+            });
+
+            // Show selected step content
+            const contentId = 'step-' + step + '-content';
+            const contentEl = document.getElementById(contentId);
+            if(contentEl) contentEl.style.display = 'block';
+
+            // Update step indicators (bubbles)
+            updateStepIndicators(step);
+
+            window.scrollTo(0, 0);
+
+            // SPECIAL LOGIC: If moving to Step 3 (Analyzing), auto-advance to Step 4
+            if (step === 3) {
+                setTimeout(() => {
+                    moveToStep(4);
+                }, 2000); // 2 second mock analysis time
+            }
+        }
+
+        function updateStepIndicators(currentStep) {
+            // Reset all indicators
+            document.querySelectorAll('.step').forEach(s => {
+                s.classList.remove('active', 'completed');
+            });
+
+            // Set current active step
+            document.getElementById('step-' + currentStep).classList.add('active');
+
+            // Mark previous steps as completed
+            for (let i = 1; i < currentStep; i++) {
+                const stepEl = document.getElementById('step-' + i);
+                if(stepEl) {
+                    stepEl.classList.add('completed');
+                    stepEl.classList.remove('active');
+                }
+            }
+        }
+
+        function resetDecisionFlow() {
+            // Reset to default state
+            document.querySelectorAll('[id^="step-"][id$="-content"]').forEach(el => {
+                el.style.display = 'none';
+            });
+            document.getElementById('step-1-content').style.display = 'block';
+            updateStepIndicators(1);
+        }
+
+        // Tab Switching Handler (for Results page)
+        function switchTab(tabName, element) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Remove active from all tab buttons
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab and activate button
+            document.getElementById(tabName).classList.add('active');
+            element.classList.add('active');
+        }
+
+        // Initialize Step 1 default state on load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Ensure step 1 is visible if we are on the decision page
+            if(document.getElementById('new-decision').classList.contains('active')) {
+                resetDecisionFlow();
+            }
+        });
+    </script>
+</body>
+</html>
